@@ -12,6 +12,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class DoctorService {
@@ -58,5 +60,11 @@ public class DoctorService {
 
     public DoctorResponse response(Doctor doctor){
         return new DoctorResponse(doctor.getId(),doctor.getUser().getName(),doctor.getSpecialization());
+    }
+
+    public Doctor lockDoctor(Long doctorId) {
+        return doctorRepository.findByIdForUpdate(doctorId).orElseThrow(
+                ()->new DoctorNotFoundException("Doctor with id"+doctorId+"is not present"
+        ));
     }
 }
