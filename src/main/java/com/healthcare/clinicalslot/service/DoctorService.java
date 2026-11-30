@@ -35,7 +35,7 @@ public class DoctorService {
     public DoctorResponse getById(Long id){
 
         Doctor doctor = doctorRepository.findById(id)
-                .orElseThrow(() ->  new DoctorNotFoundException(id));
+                .orElseThrow(() ->  new DoctorNotFoundException("Doctor with "+id+"is not present"));
 
         return response(doctor);
 
