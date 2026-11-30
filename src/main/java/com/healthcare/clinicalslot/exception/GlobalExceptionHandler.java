@@ -53,6 +53,11 @@ public class GlobalExceptionHandler {
         throw ex;   // some other violation: don't mislabel it
     }
 
+    @ExceptionHandler(SlotOverLapException.class)
+    public ResponseEntity<ApiErrorResponse> slotException(SlotOverLapException ex){
+        return build(HttpStatus.CONFLICT,"Slot overlaps an existing slot for this doctor",Map.of());
+    }
+
     private ResponseEntity<ApiErrorResponse> build(HttpStatus status, String message, Map<String,String> fieldErrors){
 
         ApiErrorResponse body = new ApiErrorResponse(message,status.value(), LocalDateTime.now(),fieldErrors);
