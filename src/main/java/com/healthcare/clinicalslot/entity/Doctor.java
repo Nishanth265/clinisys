@@ -1,9 +1,15 @@
 package com.healthcare.clinicalslot.entity;
 import jakarta.persistence.*;
+import lombok.*;
 
 
 @Entity
 @Table(name = "doctor")
+@Builder
+@Data
+@Getter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Doctor {
 
     @Id
@@ -16,6 +22,4 @@ public class Doctor {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false,unique = true)
     private User user;
-
-
 }
