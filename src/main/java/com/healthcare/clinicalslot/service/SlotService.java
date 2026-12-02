@@ -5,15 +5,19 @@ import com.healthcare.clinicalslot.dtos.DoctorResponse;
 import com.healthcare.clinicalslot.dtos.SlotResponse;
 import com.healthcare.clinicalslot.entity.Doctor;
 import com.healthcare.clinicalslot.entity.Slot;
+import com.healthcare.clinicalslot.entity.User;
 import com.healthcare.clinicalslot.enums.SlotStatus;
-import com.healthcare.clinicalslot.exception.SlotOverLapException;
+import com.healthcare.clinicalslot.enums.UserRole;
+import com.healthcare.clinicalslot.exception.*;
 import com.healthcare.clinicalslot.repository.SlotRepository;
+import com.healthcare.clinicalslot.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -23,6 +27,8 @@ public class SlotService {
     private final SlotRepository slotRepository;
 
     private final DoctorService doctorService;
+
+    private final UserService userService;
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public SlotResponse createSlot(Long doctorId, CreateSlotRequest request) {
@@ -37,7 +43,6 @@ public class SlotService {
                 .doctor(doctor)
                 .startTime(request.startTime())
                 .endTime(request.endTime())
-                .status(SlotStatus.AVAILABLE)
                 .build());
         return toResponse(slot);
     }
@@ -48,6 +53,27 @@ public class SlotService {
         List<Slot> slot = slotRepository.findFreeSlots(doctorId, SlotStatus.AVAILABLE, date.atStartOfDay(),
                 date.plusDays(1).atStartOfDay());
         return slot.stream().map(this::toResponse).toList();
+
+    }
+
+    @Transactional
+    public SlotResponse bookSlot(Long slotId, Long patientId){
+
+        Slot slot = slotRepository.findById(slotId).orElseThrow(()->new SlotNotFoundException("Slot with "+slotId+" is not present"));
+
+        if (slot.getStartTime().isBefore(LocalDateTime.now())) {
+            throw new SlotNotAvailableException("Slot is Not Available");
+        }
+
+        User patient = userService.getById(patientId);
+
+        if(!patient.getRole().equals(UserRole.PATIENT))
+            throw new NotPatientException("User "+ patientId +" is not a patient");
+
+        slot.book(patient,LocalDateTime.now());
+
+
+        return toResponse(slot);
 
     }
 
