@@ -70,10 +70,17 @@ public class SlotService {
         if(!patient.getRole().equals(UserRole.PATIENT))
             throw new NotPatientException("User "+ patientId +" is not a patient");
 
-        slot.book(patient,LocalDateTime.now());
+        int updated = slotRepository.bookIfAvailable(slotId,patient,LocalDateTime.now(),SlotStatus.BOOKED,SlotStatus.AVAILABLE);
+
+        if(updated==0)
+            throw  new SlotNotAvailableException("Slot is already booked");
+
+        Slot booked = slotRepository.findById(slotId).orElseThrow(
+                ()-> new SlotNotFoundException("Slot "+slotId+" not found")
+        );
 
 
-        return toResponse(slot);
+        return toResponse(booked);
 
     }
 
