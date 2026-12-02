@@ -3,6 +3,7 @@ package com.healthcare.clinicalslot.service;
 import com.healthcare.clinicalslot.entity.User;
 import com.healthcare.clinicalslot.enums.UserRole;
 import com.healthcare.clinicalslot.exception.DuplicateEmailException;
+import com.healthcare.clinicalslot.exception.PatientNotFoundException;
 import com.healthcare.clinicalslot.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,5 +28,9 @@ public class UserService {
     }
 
 
+    public User getById(Long patientId) {
+      return userRepository.findById(patientId)
+              .orElseThrow(()->new PatientNotFoundException("No Patient is present with "+patientId));
 
+    }
 }

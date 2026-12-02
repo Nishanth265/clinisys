@@ -58,6 +58,26 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT,"Slot overlaps an existing slot for this doctor",Map.of());
     }
 
+    @ExceptionHandler(SlotNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> slotNotAvailable(SlotNotFoundException ex){
+        return build(HttpStatus.NOT_FOUND,ex.getMessage(),Map.of());
+    }
+
+    @ExceptionHandler(SlotNotAvailableException.class)
+    public ResponseEntity<ApiErrorResponse> slotNotAvailable(SlotNotAvailableException ex){
+        return build(HttpStatus.CONFLICT,ex.getMessage(),Map.of());
+    }
+
+    @ExceptionHandler(PatientNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> slotNotAvailable(PatientNotFoundException ex){
+        return build(HttpStatus.NOT_FOUND,ex.getMessage(),Map.of());
+    }
+
+    @ExceptionHandler(NotPatientException.class)
+    public ResponseEntity<ApiErrorResponse> slotNotAvailable(NotPatientException ex){
+        return build(HttpStatus.FORBIDDEN,ex.getMessage(),Map.of());
+    }
+
     private ResponseEntity<ApiErrorResponse> build(HttpStatus status, String message, Map<String,String> fieldErrors){
 
         ApiErrorResponse body = new ApiErrorResponse(message,status.value(), LocalDateTime.now(),fieldErrors);
