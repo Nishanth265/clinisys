@@ -1,9 +1,12 @@
 package com.healthcare.clinicalslot.controller;
 
 import com.healthcare.clinicalslot.common.PageResponse;
+import com.healthcare.clinicalslot.dtos.BookedDoctorResponse;
+import com.healthcare.clinicalslot.dtos.BookedSlotsResponse;
 import com.healthcare.clinicalslot.dtos.CreateDoctorRequest;
 import com.healthcare.clinicalslot.dtos.DoctorResponse;
 import com.healthcare.clinicalslot.service.DoctorService;
+import com.healthcare.clinicalslot.service.SlotService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -14,12 +17,16 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/doctors")
 @RequiredArgsConstructor
 public class DoctorController {
 
     private final DoctorService doctorService;
+
+    private final SlotService slotService;
 
 
     @PostMapping
@@ -41,6 +48,11 @@ public class DoctorController {
         Pageable pageable = PageRequest.of(page,Math.min(size,100), Sort.by("id"));
         Page<DoctorResponse> pageableDoctor = doctorService.list(specialization,pageable);
         return PageResponse.from(pageableDoctor);
+    }
+
+    @GetMapping("/{doctorId}/bookings")
+    public List<BookedDoctorResponse> bookeddoctors(@PathVariable Long doctorId) {
+        return slotService.bookeddoctors(doctorId);
     }
 
 }

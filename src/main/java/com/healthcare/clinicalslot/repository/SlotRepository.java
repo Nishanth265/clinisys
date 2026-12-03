@@ -3,6 +3,7 @@ package com.healthcare.clinicalslot.repository;
 import com.healthcare.clinicalslot.entity.Slot;
 import com.healthcare.clinicalslot.entity.User;
 import com.healthcare.clinicalslot.enums.SlotStatus;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -44,4 +45,10 @@ public interface SlotRepository extends JpaRepository<Slot,Long> {
                         @Param("booked") SlotStatus booked,
                         @Param("available") SlotStatus available);
 
+
+    @EntityGraph(attributePaths = {"doctor","doctor.user"})
+    List<Slot> findByBookedById(long patientId);
+
+    @EntityGraph(attributePaths = "bookedBy")
+    List<Slot> findByDoctorIdAndStatus(long doctorId,SlotStatus booked);
 }
