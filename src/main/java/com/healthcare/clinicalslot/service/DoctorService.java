@@ -1,5 +1,6 @@
 package com.healthcare.clinicalslot.service;
 
+import com.healthcare.clinicalslot.dtos.BookedSlotsResponse;
 import com.healthcare.clinicalslot.dtos.CreateDoctorRequest;
 import com.healthcare.clinicalslot.dtos.DoctorResponse;
 import com.healthcare.clinicalslot.entity.Doctor;
@@ -55,6 +56,13 @@ public class DoctorService {
         }
 
         return doctors.map(this::response);
+    }
+
+    @Transactional(readOnly = true)
+    public void assertExists(Long id) {
+        if (!doctorRepository.existsById(id)) {
+            throw new DoctorNotFoundException("Doctor with "+id+ " is not present");
+        }
     }
 
 
